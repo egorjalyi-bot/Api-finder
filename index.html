@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IP Finder</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+ margin:0;min-height:100vh;padding:20px;
+ display:flex;align-items:center;justify-content:center;
+ background:linear-gradient(135deg,#080812,#171b38);
+ color:#fff
+}
+.box{
+ width:100%;max-width:430px;padding:25px;
+ background:#191d35;border-radius:25px;
+ box-shadow:0 20px 60px #0008
+}
+.logo{text-align:center;font-size:48px}
+h1{text-align:center;margin:5px 0}
+.sub{text-align:center;color:#9da4c5;margin-bottom:25px}
+.step{display:none}.step.active{display:block}
+.warning{
+ padding:15px;border-radius:14px;
+ background:#242943;color:#cbd0e5;
+ font-size:14px;line-height:1.5
+}
+input,select{
+ width:100%;padding:14px;margin-top:8px;
+ border:1px solid #3a4164;border-radius:13px;
+ background:#111529;color:white;font-size:16px
+}
+label{display:block;margin-top:16px;color:#bfc5df}
+button{
+ width:100%;padding:15px;margin-top:18px;
+ border:0;border-radius:14px;
+ background:linear-gradient(135deg,#5868ff,#914cff);
+ color:white;font-size:16px;font-weight:bold
+}
+.secondary{background:#303652}
+.progress{
+ height:13px;background:#0d1020;
+ border-radius:20px;margin-top:25px;overflow:hidden
+}
+.bar{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#5868ff,#a64dff);
+ transition:.5s
+}
+.status{text-align:center;color:#bfc5df;margin-top:15px}
+.ip{
+ text-align:center;font-size:34px;
+ font-weight:bold;color:#8995ff;
+ margin:20px 0;word-break:break-all
+}
+.success{text-align:center;color:#70e3a0}
+.small{text-align:center;color:#858ca8;font-size:12px;line-height:1.5}
+</style>
+</head><body>
+<div class="box"><div class="logo">🌐</div>
+<h1>IP Finder</h1>
+<div class="sub">Определение твоего публичного IP</div><div id="step1" class="step active">
+<div class="warning">
+<b>⚠️ Подтверждение</b><br><br>
+Ты собираешься проверить публичный IP
+своего интернет-соединения.
+<br><br>
+Выбранные тобой город и улица не нужны
+для получения IP и не сохраняются.
+</div>
+<button onclick="show(2)">Начать</button>
+</div><div id="step2" class="step">
+<h2>🌍 Выбери страну</h2>
+<select id="country">
+<option value="">Выберите страну</option>
+<option>Россия</option>
+<option>Германия</option>
+<option>Украина</option>
+<option>Казахстан</option>
+<option>Беларусь</option>
+<option>Польша</option>
+<option>Франция</option>
+<option>Италия</option>
+<option>Испания</option>
+<option>Великобритания</option>
+<option>США</option>
+<option>Канада</option>
+<option>Япония</option>
+<option>Другая</option>
+</select>
+<button onclick="countryNext()">Продолжить</button>
+</div><div id="step3" class="step">
+<h2>🏠 Родной город</h2>
+<input id="home" placeholder="Например: Казань">
+<button onclick="homeNext()">Продолжить</button>
+</div><div id="step4" class="step">
+<h2>📍 Текущий город</h2>
+<input id="city" placeholder="Город, где ты сейчас">
+<button onclick="cityNext()">Продолжить</button>
+</div><div id="step5" class="step">
+<h2>🛣️ Улица</h2>
+<input id="street" placeholder="Например: Центральная">
+<div class="warning" style="margin-top:15px">
+Улица используется только в форме и не отправляется
+для определения IP.
+</div>
+<button onclick="calculate()">⚡ Вычислить IP</button>
+</div><div id="step6" class="step">
+<h2 style="text-align:center">⚙️ Вычисление IP</h2>
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+<div class="status" id="status">Подготовка...</div>
+</div><div id="step7" class="step">
+<div class="success">✓ IP успешно определён</div>
+<div class="ip" id="result">...</div><div class="small">
+Это публичный IP твоего интернет-соединения.
+<br><br>
+IP может измениться при смене сети или использовании VPN.
+</div><button onclick="copyIP()">📋 Скопировать IP</button>
+<button class="secondary" onclick="location.reload()">
+🔄 Проверить снова
+</button>
+
+</div></div><script>
+function show(n){
+ document.querySelectorAll(".step")
+ .forEach(x=>x.classList.remove("active"));
+ document.getElementById("step"+n)
+ .classList.add("active");
+}
+
+function countryNext(){
+ if(!document.getElementById("country").value){
+  alert("Выбери страну.");
+  return;
+ }
+ show(3);
+}
+
+function homeNext(){
+ if(!document.getElementById("home").value.trim()){
+  alert("Напиши родной город.");
+  return;
+ }
+ show(4);
+}
+
+function cityNext(){
+ if(!document.getElementById("city").value.trim()){
+  alert("Напиши текущий город.");
+  return;
+ }
+ show(5);
+}
+
+async function calculate(){
+
+ if(!document.getElementById("street").value.trim()){
+  alert("Напиши улицу.");
+  return;
+ }
+
+ show(6);
+
+ const bar=document.getElementById("bar");
+ const status=document.getElementById("status");
+
+ const stages=[
+  [15,"Проверка соединения..."],
+  [35,"Подключение к IP-сервису..."],
+  [55,"Получение сетевых данных..."],
+  [75,"Определение публичного IP..."],
+  [90,"Проверка результата..."],
+  [100,"Готово!"]
+ ];
+
+ for(const s of stages){
+  bar.style.width=s[0]+"%";
+  status.textContent=s[1];
+  await new Promise(r=>setTimeout(r,500));
+ }
+
+ try{
+  const r=await fetch("https://api.ipify.org?format=json");
+  const data=await r.json();
+
+  document.getElementById("result").textContent=data.ip;
+  window.myIP=data.ip;
+
+  show(7);
+ }catch(e){
+  status.textContent="Ошибка получения IP";
+  alert("Проверь интернет-соединение и попробуй снова.");
+ }
+}
+
+function copyIP(){
+ if(!window.myIP)return;
+
+ navigator.clipboard.writeText(window.myIP)
+ .then(()=>alert("IP скопирован!"))
+ .catch(()=>alert("Не удалось скопировать IP."));
+}
+</script></body>
+</html>
